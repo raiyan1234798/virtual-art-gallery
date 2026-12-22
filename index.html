@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Virtual Art Gallery — Contemporary Art Exhibition</title>
+<meta name="description" content="An immersive digital art exhibition by Z3 Connect.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="scene"></canvas><div id="vignette"></div>
+<div id="loader"><div class="load-inner"><p class="kicker">Z3 CONNECT</p><h1>Virtual Art Gallery</h1><div class="bar"><i id="loadBar"></i></div><p id="loadTxt">Preparing the exhibition…</p></div></div>
+
+<header id="topbar" class="hidden">
+  <div class="brand"><strong>VIRTUAL ART GALLERY</strong><span>Contemporary Art Exhibition</span></div>
+  <div class="top-actions">
+    <span id="fps" title="Adaptive quality">Auto</span>
+    <button id="qualityBtn" class="chip">Quality: Auto</button>
+    <button id="soundBtn" class="chip" aria-pressed="false">Sound off</button>
+    <button id="exitBtn" class="chip">Exit</button>
+  </div>
+</header>
+
+<section id="opening">
+  <div class="open-grid">
+    <div class="open-copy">
+      <p class="kicker">Z3 CONNECT · IMMERSIVE EXHIBITIONS</p>
+      <h1>Virtual<br>Art <em>Gallery</em></h1>
+      <p class="open-sub">CONTEMPORARY ART EXHIBITION<br><span>AN IMMERSIVE DIGITAL EXPERIENCE</span></p>
+      <p class="open-desc">A narrow, gently curved exhibition passage. Twenty-one works, both walls, one path — walk to the closed end, then return the way you came.</p>
+      <div class="open-btns"><button id="enterBtn" class="btn primary">ENTER THE GALLERY</button><button id="exploreBtn" class="btn">EXPLORE ARTWORKS</button></div>
+      <p class="credit">An interactive digital experience by Z3 Connect.</p>
+    </div>
+    <div class="open-art" aria-hidden="true"><div class="oa oa1"></div><div class="oa oa2"></div><div class="oa oa3"></div><p>21 WORKS · ONE CURVED PATH · SAMPLE EXHIBITION</p></div>
+  </div>
+</section>
+
+<div id="hint" class="hidden">Drag to look · WASD / arrows to walk · Click an artwork</div>
+<button id="prompt" class="hidden"></button>
+
+<nav id="bottombar" class="hidden">
+  <button id="prevArt" class="chip" title="Previous artwork">← Prev</button>
+  <div class="progress-wrap"><div class="progress-meta"><span id="zoneLabel">Entrance</span><span id="progLabel">0%</span></div><div class="progress"><i id="progBar"></i></div></div>
+  <button id="nextArt" class="chip" title="Next artwork">Next →</button>
+  <button id="tourBtn" class="chip accent">Guided tour</button>
+</nav>
+
+<div id="tourBar" class="hidden"><div><strong id="tourTitle">Guided tour</strong><p id="tourCaption"></p></div>
+<div class="tour-actions"><button id="tourPause" class="chip">Pause</button><button id="tourNext" class="chip">Next stop</button><button id="tourExit" class="chip">Exit tour</button></div></div>
+
+<div id="joystick" class="hidden"><div id="joyKnob"></div></div>
+
+<aside id="panel" class="hidden" aria-live="polite">
+  <button id="panelClose" class="x" aria-label="Close">×</button>
+  <p class="kicker" id="pStyle"></p><h2 id="pTitle"></h2><p class="p-artist" id="pArtist"></p>
+  <img id="pImg" alt="Artwork preview">
+  <dl class="specs"><div><dt>Medium</dt><dd id="pMedium"></dd></div><div><dt>Year</dt><dd id="pYear"></dd></div><div><dt>Sample work</dt><dd>Demonstration content</dd></div></dl>
+  <h3>About</h3><p id="pDesc"></p>
+  <h3>Inspiration</h3><p id="pInsp"></p>
+  <h3>Interpretation</h3><p id="pInterp"></p>
+  <h3>Curator’s note</h3><p id="pNote" class="note"></p>
+  <p class="details" id="pDetails"></p>
+  <div class="panel-btns">
+    <button id="expandBtn" class="btn primary small">EXPAND ARTWORK</button>
+    <button id="artistBtn" class="btn small">ARTIST PROFILE</button>
+    <button id="audioBtn" class="btn small">▶ AUDIO GUIDE</button>
+  </div>
+  <div id="artistBox" class="hidden"></div>
+</aside>
+
+<div id="expand" class="hidden">
+  <button id="expandClose" class="x light" aria-label="Close">×</button>
+  <div id="expandStage"><img id="expandImg" alt="Artwork enlarged" draggable="false"></div>
+  <div class="expand-ui"><span id="expandTitle"></span><div><button id="zoomOut" class="chip">−</button><span id="zoomLabel">100%</span><button id="zoomIn" class="chip">+</button><button id="zoomReset" class="chip">Reset</button></div></div>
+</div>
+
+<section id="collection" class="hidden">
+  <div class="coll-head"><div><p class="kicker">SAMPLE EXHIBITION</p><h2>Explore Artworks</h2></div><button id="collClose" class="chip">Close ×</button></div>
+  <div id="filters"></div><div id="grid"></div>
+</section>
+
+<script type="module" src="script.js"></script>
+</body></html>
