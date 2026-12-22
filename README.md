@@ -20,3 +20,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 Requires internet for Three.js and Google Fonts CDNs.
+
+## Realism upgrade (2026-12-22)
+- **Real artwork:** 21 public-domain masterpieces (Van Gogh, Monet, Seurat, Klimt, Munch, Hokusai, Vermeer, Leonardo, Rembrandt, Turner, Degas, Renoir, Cézanne, Gauguin, Toulouse-Lautrec, Franz Marc, Mondrian, Malevich, Rousseau, Botticelli) as optimized ~1000px JPGs in `assets/art/art-01.jpg`…`art-21.jpg`, reproductions via Wikimedia Commons (public domain), real title/artist/year/medium/style metadata in `ARTWORKS`. Sample exhibition hang; lazy-loaded nearest-first, aspect-correct framing, canvas-weave bump.
+- **Environment:** Poly Haven CC0 PBR textures (`white_plaster_02` walls, `marble_01` polished floor — diffuse/roughness/normal in `assets/textures/`) and CC0 HDRI `sculpture_exhibition` 1k (`assets/env/gallery_1k.hdr`) via PMREM for reflections; PCFSoft 2048 shadows following the visitor; gilt/black-metal/wood frame materials; crisp 512px wall labels.

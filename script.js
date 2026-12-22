@@ -1,29 +1,155 @@
 import * as THREE from 'three';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 
-/* ============ SAMPLE ARTWORK DATA (replace with client inventory) ============ */
+/* ============ ARTWORK DATA — real public-domain works (Wikimedia Commons), sample exhibition ============ */
 const ARTISTS=[
- {name:'Meera Kade',bio:'Fictional sample artist. Meera Kade works between pigment, architecture and memory, building quiet fields of colour that shift as the visitor moves.'},
- {name:'Jonas Feld',bio:'Fictional sample artist. Jonas Feld composes with grids, interruptions and found geometry, treating the canvas as a measured room.'},
- {name:'Aiko Tan',bio:'Fictional sample artist. Aiko Tan paints figures reduced to gesture and silhouette, leaving faces deliberately unresolved.'},
- {name:'Ruth Okafor',bio:'Fictional sample artist. Ruth Okafor layers textile patterns, torn paper and oil stick into dense contemporary surfaces.'},
- {name:'Elio Marchetti',bio:'Fictional sample artist. Elio Marchetti stages surreal interiors where objects behave like memories rather than things.'},
- {name:'Sana Iqbal',bio:'Fictional sample artist. Sana Iqbal explores monochrome, repetition and the single decisive mark.'},
- {name:'Tomas Lind',bio:'Fictional sample artist. Tomas Lind builds sculptural reliefs from plaster, pigment and shadow.'},
- {name:'Priya Nair',bio:'Fictional sample artist. Priya Nair illustrates coastal cities in saturated colour and flattened perspective.'}];
-const STYLES=['Abstract','Expressionist','Minimalist','Geometric','Modern Portrait','Surrealist','Textured Canvas','Mixed Media','Monochromatic','Contemporary Illustration','Sculptural Relief','Conceptual'];
-const TITLES=['Slow Architecture','Field of Interruptions','The Quiet Figure','Harbour Grammar','Room With No Door','One Mark, Repeated','Plaster Weather','Monsoon Postcard','Vermilion Study','Night Market','Almost a Landscape','Grid / Break','Her Profile, Turning','Floating Stair','Torn Atlas','Black on Bone','Coastal Geometry','Relief for a Wall','Instructions for Looking','Golden Hour, Interior','The Long Return'];
-const MEDIUMS=['Oil and cold wax on linen','Acrylic and oil stick on canvas','Pigment and gesso on board','Enamel on aluminium panel','Oil on canvas','Mixed media on paper','Plaster, pigment and resin','Gouache and ink on paper','Charcoal and acrylic on canvas','Digital print, hand-finished'];
-const ARTWORKS=TITLES.map((title,i)=>{
- const side=i===20?'end':(i%2===0?'left':'right');
- const slot=Math.floor(i/2); // 0..9 per side
- return {id:'art-'+(i+1),title,artist:ARTISTS[i%ARTISTS.length].name,style:STYLES[i%STYLES.length],
-  medium:MEDIUMS[i%MEDIUMS.length],year:2018+(i%8),side,slot,
-  description:`A sample ${STYLES[i%STYLES.length].toLowerCase()} work presented as demonstration content for this virtual exhibition. Its surface rewards slow looking: passages that read as flat from the entrance open into layered marks at close range.`,
-  inspiration:'Drawn from the rhythm of walking a narrow gallery — glimpses caught over a shoulder, then revisited on the return journey.',
-  interpretation:'The work holds two readings at once: a composed image from a distance, and a record of gestures up close. Neither cancels the other.',
-  details:`Sample artwork ${i+1} of 21 · Fictional artist · Replace via the ARTWORKS data array in script.js.`,
-  curator:`Placed ${side==='end'?'as the closing statement at the sealed end of the passage':('on the '+side+' wall so it is first seen obliquely, then frontally on the walk back')}, “${title}” anchors this stretch of the curve.`};
-});
+ {name:'Vincent van Gogh',bio:'Dutch Post-Impressionist whose swirling brushwork and intense colour reshaped modern painting.'},
+ {name:'Claude Monet',bio:'Founder of Impressionism; painted light and atmosphere in series, including the Water Lilies.'},
+ {name:'Georges Seurat',bio:'French artist who developed Pointillism, building images from tiny dots of pure colour.'},
+ {name:'Gustav Klimt',bio:'Austrian Symbolist known for ornamental, gold-leaf figure paintings.'},
+ {name:'Edvard Munch',bio:'Norwegian Expressionist; The Scream became an icon of modern anxiety.'},
+ {name:'Katsushika Hokusai',bio:'Japanese ukiyo-e master; The Great Wave is among the world\'s most recognised prints.'},
+ {name:'Johannes Vermeer',bio:'Dutch Golden Age painter of quiet, luminous interiors and portraits.'},
+ {name:'Leonardo da Vinci',bio:'Renaissance polymath; the Mona Lisa is the most famous portrait ever painted.'},
+ {name:'Rembrandt van Rijn',bio:'Dutch Baroque master of light, shadow and human character.'},
+ {name:'J. M. W. Turner',bio:'British Romantic landscape painter, precursor to Impressionism.'},
+ {name:'Edgar Degas',bio:'French Impressionist famed for dancers, cafés and candid modern-life scenes.'},
+ {name:'Pierre-Auguste Renoir',bio:'French Impressionist celebrated for sunlit scenes of leisure.'},
+ {name:'Paul Cézanne',bio:'Post-Impressionist who rebuilt landscape with geometric structure.'},
+ {name:'Paul Gauguin',bio:'Post-Impressionist Symbolist known for bold colour and Tahitian subjects.'},
+ {name:'Henri de Toulouse-Lautrec',bio:'French painter of Parisian nightlife and the Moulin Rouge.'},
+ {name:'Franz Marc',bio:'German Expressionist (Der Blaue Reiter) known for vividly coloured animals.'},
+ {name:'Piet Mondrian',bio:'Dutch pioneer of geometric abstraction and the De Stijl grid.'},
+ {name:'Kazimir Malevich',bio:'Founder of Suprematism; Black Square (1915) is a landmark of abstract art.'},
+ {name:'Henri Rousseau',bio:'French naive painter of dreamlike jungle and desert scenes.'},
+ {name:'Sandro Botticelli',bio:'Florentine Renaissance master of mythological painting.'}];
+const ARTWORKS=[
+ {id:'art-1',title:'The Starry Night',artist:'Vincent van Gogh',style:'Post-Impressionism',medium:'Oil on canvas',year:1889,side:'left',slot:0,img:'assets/art/art-01.jpg',aspect:1.253,
+  description:'A landmark of Post-Impressionism by Vincent van Gogh (1889), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 1 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-2',title:'Impression, Sunrise',artist:'Claude Monet',style:'Impressionism',medium:'Oil on canvas',year:1872,side:'right',slot:0,img:'assets/art/art-02.jpg',aspect:1.289,
+  description:'A landmark of Impressionism by Claude Monet (1872), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 2 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-3',title:'Water Lilies',artist:'Claude Monet',style:'Impressionism',medium:'Oil on canvas',year:1919,side:'left',slot:1,img:'assets/art/art-03.jpg',aspect:1.751,
+  description:'A landmark of Impressionism by Claude Monet (1919), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 3 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-4',title:'A Sunday Afternoon on the Island of La Grande Jatte',artist:'Georges Seurat',style:'Pointillism',medium:'Oil on canvas',year:1884,side:'right',slot:1,img:'assets/art/art-04.jpg',aspect:1.502,
+  description:'A landmark of Pointillism by Georges Seurat (1884), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 4 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-5',title:'The Kiss',artist:'Gustav Klimt',style:'Symbolism',medium:'Oil and gold leaf on canvas',year:1908,side:'left',slot:2,img:'assets/art/art-05.jpg',aspect:0.997,
+  description:'A landmark of Symbolism by Gustav Klimt (1908), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 5 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-6',title:'The Scream',artist:'Edvard Munch',style:'Expressionism',medium:'Tempera on cardboard',year:1893,side:'right',slot:2,img:'assets/art/art-06.jpg',aspect:0.806,
+  description:'A landmark of Expressionism by Edvard Munch (1893), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 6 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-7',title:'The Great Wave off Kanagawa',artist:'Katsushika Hokusai',style:'Ukiyo-e',medium:'Woodblock print',year:1831,side:'left',slot:3,img:'assets/art/art-07.jpg',aspect:1.488,
+  description:'A landmark of Ukiyo-e by Katsushika Hokusai (1831), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 7 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-8',title:'Girl with a Pearl Earring',artist:'Johannes Vermeer',style:'Dutch Golden Age',medium:'Oil on canvas',year:1665,side:'right',slot:3,img:'assets/art/art-08.jpg',aspect:0.844,
+  description:'A landmark of Dutch Golden Age by Johannes Vermeer (1665), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 8 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-9',title:'Mona Lisa',artist:'Leonardo da Vinci',style:'Renaissance',medium:'Oil on poplar panel',year:1506,side:'left',slot:4,img:'assets/art/art-09.jpg',aspect:0.671,
+  description:'A landmark of Renaissance by Leonardo da Vinci (1506), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 9 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-10',title:'The Night Watch',artist:'Rembrandt van Rijn',style:'Baroque',medium:'Oil on canvas',year:1642,side:'right',slot:4,img:'assets/art/art-10.jpg',aspect:1.23,
+  description:'A landmark of Baroque by Rembrandt van Rijn (1642), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 10 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-11',title:'The Fighting Temeraire',artist:'J. M. W. Turner',style:'Romanticism',medium:'Oil on canvas',year:1839,side:'left',slot:5,img:'assets/art/art-11.jpg',aspect:1.346,
+  description:'A landmark of Romanticism by J. M. W. Turner (1839), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 11 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-12',title:'L\'Absinthe',artist:'Edgar Degas',style:'Impressionism',medium:'Oil on canvas',year:1876,side:'right',slot:5,img:'assets/art/art-12.jpg',aspect:0.729,
+  description:'A landmark of Impressionism by Edgar Degas (1876), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 12 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-13',title:'Bal du moulin de la Galette',artist:'Pierre-Auguste Renoir',style:'Impressionism',medium:'Oil on canvas',year:1876,side:'left',slot:6,img:'assets/art/art-13.jpg',aspect:1.346,
+  description:'A landmark of Impressionism by Pierre-Auguste Renoir (1876), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 13 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-14',title:'Mont Sainte-Victoire',artist:'Paul Cézanne',style:'Post-Impressionism',medium:'Oil on canvas',year:1904,side:'right',slot:6,img:'assets/art/art-14.jpg',aspect:1.515,
+  description:'A landmark of Post-Impressionism by Paul Cézanne (1904), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 14 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-15',title:'The Yellow Christ',artist:'Paul Gauguin',style:'Symbolism',medium:'Oil on canvas',year:1889,side:'left',slot:7,img:'assets/art/art-15.jpg',aspect:0.795,
+  description:'A landmark of Symbolism by Paul Gauguin (1889), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 15 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-16',title:'At the Moulin Rouge',artist:'Henri de Toulouse-Lautrec',style:'Post-Impressionism',medium:'Oil on canvas',year:1892,side:'right',slot:7,img:'assets/art/art-16.jpg',aspect:1.143,
+  description:'A landmark of Post-Impressionism by Henri de Toulouse-Lautrec (1892), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 16 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-17',title:'Fate of the Animals',artist:'Franz Marc',style:'Expressionism',medium:'Oil on canvas',year:1913,side:'left',slot:8,img:'assets/art/art-17.jpg',aspect:1.372,
+  description:'A landmark of Expressionism by Franz Marc (1913), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 17 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-18',title:'Victory Boogie Woogie',artist:'Piet Mondrian',style:'Geometric Abstraction',medium:'Oil and paper on canvas',year:1944,side:'right',slot:8,img:'assets/art/art-18.jpg',aspect:1.0,
+  description:'A landmark of Geometric Abstraction by Piet Mondrian (1944), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 18 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-19',title:'Black Square',artist:'Kazimir Malevich',style:'Suprematism',medium:'Oil on linen',year:1915,side:'left',slot:9,img:'assets/art/art-19.jpg',aspect:1.0,
+  description:'A landmark of Suprematism by Kazimir Malevich (1915), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 19 of 21.',
+  curator:'Hung on the left wall of the curve in dialogue with its neighbours.'},
+ {id:'art-20',title:'The Sleeping Gypsy',artist:'Henri Rousseau',style:'Naive / Surreal',medium:'Oil on canvas',year:1897,side:'right',slot:9,img:'assets/art/art-20.jpg',aspect:1.565,
+  description:'A landmark of Naive / Surreal by Henri Rousseau (1897), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 20 of 21.',
+  curator:'Hung on the right wall of the curve in dialogue with its neighbours.'},
+ {id:'art-21',title:'The Birth of Venus',artist:'Sandro Botticelli',style:'Renaissance',medium:'Tempera on canvas',year:1485,side:'end',slot:10,img:'assets/art/art-21.jpg',aspect:1.592,
+  description:'A landmark of Renaissance by Sandro Botticelli (1485), shown here as a public-domain reproduction in this sample virtual exhibition.',
+  inspiration:'Presented in sequence along the curved passage so each work is first glimpsed obliquely, then seen frontally on the return walk.',
+  interpretation:'Look slowly: surface, light and composition reward close inspection — use Expand and Zoom to study details.',
+  details:'Public-domain reproduction via Wikimedia Commons · Sample exhibition hang 21 of 21.',
+  curator:'Hung as the closing statement at the sealed end of the passage in dialogue with its neighbours.'}];
 
 /* ============ PATH: gentle curve, single route ============ */
 const LEN=52, HALF_W=2.25, WALL_H=3.7;
@@ -43,6 +169,8 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xe7dfcf);
 scene.fog=new THREE.Fog(0xe7dfcf,26,70);
+new RGBELoader().load('assets/env/gallery_1k.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose();});
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,160);
 let qualityMode='Auto',qualityTier=innerWidth<760?1:0; //0 high 1 balanced 2 low
 function applyQuality(){
@@ -79,78 +207,6 @@ const floorTex=new THREE.CanvasTexture(makeCanvas(512,512,(x,w,h)=>{const r=seed
 }));
 floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.colorSpace=THREE.SRGBColorSpace;floorTex.anisotropy=8;
 
-/* ---- artwork painting generator: 12 distinct styles ---- */
-const PALETTES=[['#a4552f','#d9b26a','#43513f','#ece2cf','#2c2620'],['#274156','#c96f3b','#e5d7bd','#7d8b74','#171512'],
- ['#e9e1d1','#b7ab93','#3a352c','#a4552f','#f6f1e6'],['#1f3a3d','#d9a441','#e8ddc8','#9c3d2e','#f2ead8'],
- ['#d8c6a5','#8c4a32','#2e2a26','#c9a86a','#f0e7d6'],['#3d4a63','#d9b26a','#b5542f','#e6dcc6','#14161c'],
- ['#7a6a52','#cbbaa5','#ece2cf','#4c4234','#a4552f'],['#e4d8c2','#a4552f','#43513f','#274156','#d9b26a'],
- ['#111110','#e9e4d8','#5a574f','#2b2b28','#cfc9ba'],['#e2703a','#f2c14e','#2e6f73','#f4ead8','#7c2d3e'],
- ['#ddd3bf','#8a7a5c','#3a352c','#b09a72','#f4efe2'],['#ece5d8','#1c1a17','#a4552f','#8a7a5c','#d9cdb2']];
-function paintArtwork(art,index){
- const r=seeded(index*31+5),pal=PALETTES[index%PALETTES.length];
- const W=640,H=480;
- return makeCanvas(W,H,(x,w,h)=>{
-  x.fillStyle=pal[4];x.fillRect(0,0,w,h);
-  const style=index%12;
-  if(style===0){for(let i=0;i<9;i++){x.fillStyle=pal[i%4];x.globalAlpha=.75;x.beginPath();
-    x.ellipse(r()*w,r()*h,60+r()*190,40+r()*130,r()*3,0,7);x.fill();}x.globalAlpha=1;}
-  else if(style===1){x.lineCap='round';for(let i=0;i<130;i++){x.strokeStyle=pal[i%4];x.globalAlpha=.5+r()*.5;
-    x.lineWidth=4+r()*26;x.beginPath();const sx=r()*w,sy=r()*h;x.moveTo(sx,sy);
-    x.quadraticCurveTo(sx+(r()-.5)*300,sy+(r()-.5)*220,sx+(r()-.5)*420,sy+(r()-.5)*300);x.stroke();}x.globalAlpha=1;}
-  else if(style===2){x.fillStyle=pal[0];x.fillRect(0,0,w,h);x.fillStyle=pal[3];
-    x.fillRect(w*.18,h*.62,w*.64,5);x.beginPath();x.arc(w*.68,h*.34,54,0,7);x.fill();
-    x.fillStyle=pal[2];x.fillRect(w*.18,h*.2,3,h*.42);}
-  else if(style===3){for(let i=0;i<26;i++){x.fillStyle=pal[i%4];x.globalAlpha=.9;
-    if(i%3===0){x.beginPath();x.arc(r()*w,r()*h,24+r()*90,0,7);x.fill();}
-    else if(i%3===1)x.fillRect(r()*w*.85,r()*h*.85,40+r()*190,26+r()*120);
-    else{x.beginPath();const px=r()*w,py=r()*h;x.moveTo(px,py);x.lineTo(px+90+r()*160,py+40+r()*90);x.lineTo(px+20,py+120+r()*110);x.fill();}}x.globalAlpha=1;}
-  else if(style===4){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[3]);
-    x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=pal[2];
-    x.beginPath();x.ellipse(w*.52,h*.4,86,118,-.08,0,7);x.fill(); // head
-    x.beginPath();x.ellipse(w*.52,h*1.02,215,170,0,Math.PI,0);x.fill(); // shoulders
-    x.fillStyle=pal[1];x.beginPath();x.ellipse(w*.60,h*.36,58,96,.15,0,7);x.globalAlpha=.55;x.fill();x.globalAlpha=1;
-    x.strokeStyle=pal[4];x.lineWidth=5;x.beginPath();x.arc(w*.52,h*.4,132,Math.PI*1.15,Math.PI*1.75);x.stroke();}
-  else if(style===5){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,pal[0]);g.addColorStop(.65,pal[3]);g.addColorStop(1,pal[2]);
-    x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=pal[1];x.beginPath();x.arc(w*.72,h*.26,58,0,7);x.fill();
-    x.fillStyle=pal[4];for(let i=0;i<5;i++){x.fillRect(w*(.12+i*.16),h*(.55+((i*37)%20)/100),54,h*.4);}
-    x.strokeStyle=pal[4];x.lineWidth=7;x.beginPath();x.moveTo(w*.1,h*.78);
-    for(let i=1;i<=8;i++)x.lineTo(w*(.1+i*.1),h*(.78-((i%2)?.16:0)));x.stroke();
-    x.fillStyle=pal[2];x.beginPath();x.ellipse(w*.3,h*.3,70,26,-.4,0,7);x.fill();}
-  else if(style===6){for(let i=0;i<2400;i++){x.fillStyle=pal[i%4];x.globalAlpha=.25+r()*.6;
-      x.fillRect(r()*w,r()*h,8+r()*46,3+r()*10);}x.globalAlpha=1;
-    x.strokeStyle=pal[3];x.lineWidth=14;x.beginPath();x.moveTo(0,h*.72);
-    x.bezierCurveTo(w*.3,h*.4,w*.65,h*.95,w,h*.55);x.stroke();}
-  else if(style===7){for(let i=0;i<34;i++){x.save();x.translate(r()*w,r()*h);x.rotate((r()-.5)*.9);
-      x.fillStyle=pal[i%5];x.globalAlpha=.82;x.fillRect(-70,-46,70+r()*150,46+r()*100);x.restore();}
-    x.globalAlpha=1;x.fillStyle=pal[4];x.font='700 44px Archivo,sans-serif';x.fillText('ATLAS',34,h-36);}
-  else if(style===8){x.fillStyle=pal[1];x.fillRect(0,0,w,h);x.strokeStyle=pal[0];x.lineCap='round';
-    for(let i=0;i<17;i++){x.lineWidth=3+i*1.6;x.globalAlpha=.16+i*.045;x.beginPath();
-      x.moveTo(w*.14,h*(.14+i*.045));x.bezierCurveTo(w*.4,h*(.02+i*.05),w*.62,h*(.3+i*.04),w*.88,h*(.12+i*.045));x.stroke();}
-    x.globalAlpha=1;x.fillStyle=pal[0];x.beginPath();x.arc(w*.8,h*.78,34,0,7);x.fill();}
-  else if(style===9){x.fillStyle=pal[2];x.fillRect(0,0,w,h*.62);x.fillStyle=pal[3];x.fillRect(0,h*.62,w,h*.38);
-    x.fillStyle=pal[1];x.beginPath();x.arc(w*.78,h*.24,64,0,7);x.fill();
-    for(let i=0;i<8;i++){x.fillStyle=pal[i%2?0:4];const bw=52+r()*60,bh=90+r()*170;
-      x.fillRect(28+i*76,h*.62-bh,bw,bh);x.fillStyle=pal[3];
-      for(let wy=0;wy<5;wy++)for(let wx=0;wx<3;wx++)if(r()>.4)x.fillRect(38+i*76+wx*20,h*.62-bh+14+wy*30,9,13);}
-    x.strokeStyle=pal[4];x.lineWidth=6;x.beginPath();x.moveTo(0,h*.8);
-    for(let i=1;i<=10;i++)x.lineTo(w*i/10,h*(.8-((i%2)?.05:0)));x.stroke();}
-  else if(style===10){x.fillStyle=pal[0];x.fillRect(0,0,w,h);
-    for(let i=0;i<12;i++){const cx=w*(.14+ (i%4)*.24),cy=h*(.22+Math.floor(i/4)*.28);
-      const g=x.createRadialGradient(cx-16,cy-18,4,cx,cy,74);g.addColorStop(0,pal[4]);g.addColorStop(.7,pal[1]);g.addColorStop(1,pal[2]);
-      x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,58,44,r()*.8,0,7);x.fill();
-      x.strokeStyle='rgba(40,34,26,.45)';x.lineWidth=3;x.stroke();}}
-  else{x.fillStyle=pal[0];x.fillRect(0,0,w,h);x.strokeStyle=pal[1];x.lineWidth=2;
-    for(let i=0;i<9;i++){x.strokeRect(46+i*22,42+i*18,w-92-i*44,h-84-i*36);}
-    x.fillStyle=pal[2];x.beginPath();x.arc(w/2,h/2,44,0,7);x.fill();
-    x.fillStyle=pal[1];x.font='600 25px Archivo,sans-serif';x.textAlign='center';
-    x.fillText('LOOK  ·  WALK  ·  RETURN',w/2,h-34);x.textAlign='left';}
-  // canvas weave + vignette for realism
-  grain(x,w,h,r,9000,.05);
-  const v=x.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.72);
-  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(30,24,16,.20)');x.fillStyle=v;x.fillRect(0,0,w,h);
- });
-}
-
 /* ============ CORRIDOR GEOMETRY ============ */
 const SEG=104;
 function stripGeometry(offsetA,yA,offsetB,yB,uvScale=1){
@@ -170,9 +226,15 @@ function stripGeometry(offsetA,yA,offsetB,yB,uvScale=1){
  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;
 }
-const wallMat=new THREE.MeshStandardMaterial({map:concreteTex,roughness:.92,metalness:0});
+function pbrTex(path,srgb=false){const t=new THREE.TextureLoader().load(path);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;}
+const wallMat=new THREE.MeshStandardMaterial({map:pbrTex('assets/textures/plaster_diff.jpg',true),
+ roughnessMap:pbrTex('assets/textures/plaster_rough.jpg'),normalMap:pbrTex('assets/textures/plaster_nor_gl.jpg'),
+ normalScale:new THREE.Vector2(.55,.55),roughness:.94,metalness:0,envMapIntensity:.35});
 const wallMat2=wallMat.clone();wallMat2.color=new THREE.Color(0xf3ecdd);
-const floorMat=new THREE.MeshPhysicalMaterial({map:floorTex,roughness:.32,metalness:.05,clearcoat:.55,clearcoatRoughness:.28,envMapIntensity:.7});
+const floorMat=new THREE.MeshPhysicalMaterial({map:pbrTex('assets/textures/marble_diff.jpg',true),
+ roughnessMap:pbrTex('assets/textures/marble_rough.jpg'),normalMap:pbrTex('assets/textures/marble_nor_gl.jpg'),
+ normalScale:new THREE.Vector2(.35,.35),roughness:.38,metalness:.04,clearcoat:.8,clearcoatRoughness:.18,envMapIntensity:1.0});
 const ceilMat=new THREE.MeshStandardMaterial({color:0xf1eadc,roughness:.95});
 function addStrip(geo,mat,shadow=true){const m=new THREE.Mesh(geo,mat);m.receiveShadow=shadow;scene.add(m);return m;}
 addStrip(stripGeometry(-HALF_W,0,HALF_W,0),floorMat);
@@ -234,8 +296,8 @@ for(const u of[.34,.68]){const c=pathPoint(u),t=pathTangent(u);
 scene.add(new THREE.HemisphereLight(0xfff4e0,0x8a7f6c,.95));
 const sun=new THREE.DirectionalLight(0xffe8c8,1.1);
 sun.position.set(14,18,10);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
-sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;sun.shadow.normalBias=.025;sun.shadow.radius=4;
+sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;sun.shadow.camera.far=45;
 scene.add(sun);scene.add(sun.target);
 for(let i=0;i<5;i++){const u=.08+i*.21,c=pathPoint(u);
  const p=new THREE.PointLight(0xffe2b8,14,15,1.9);p.position.set(c.x,WALL_H-.5,c.z);scene.add(p);}
@@ -244,30 +306,42 @@ const doorLight=new THREE.PointLight(0xfff0d4,20,13,1.8);
 doorLight.position.copy(pathPoint(0)).y=2.2;scene.add(doorLight);
 
 /* ============ ARTWORKS IN 3D ============ */
-const frameMats=[0x211e1a,0x6e5636,0xf2ecdf,0x35302a].map(c=>
- new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:c===0x6e5636?.55:.1}));
+const frameMats=[ // black metal, gilt, pale wood, walnut
+ new THREE.MeshStandardMaterial({color:0x1b1917,roughness:.38,metalness:.75,envMapIntensity:.8}),
+ new THREE.MeshStandardMaterial({color:0xa9823f,roughness:.34,metalness:.95,envMapIntensity:1.1}),
+ new THREE.MeshStandardMaterial({color:0xcbb894,roughness:.58,metalness:0,envMapIntensity:.4}),
+ new THREE.MeshStandardMaterial({color:0x4a3421,roughness:.5,metalness:.05,envMapIntensity:.5})];
 const mountMat=new THREE.MeshStandardMaterial({color:0xf7f2e6,roughness:.9});
 const labelMatBase=new THREE.MeshStandardMaterial({color:0xfbf8f1,roughness:.85});
 const artMeshes=[];
-function labelTexture(art){return new THREE.CanvasTexture(makeCanvas(256,160,(x,w,h)=>{
- x.fillStyle='#fbf8f1';x.fillRect(0,0,w,h);x.fillStyle='#a4552f';x.fillRect(18,16,34,3);
- x.fillStyle='#1c1a17';x.font='600 21px Archivo,sans-serif';
- const words=art.title.split(' ');let line='',ly=52;
- for(const wd of words){if((line+' '+wd).length>20){x.fillText(line,18,ly);ly+=25;line=wd;}else line=line?line+' '+wd:wd;}
- x.fillText(line,18,ly);x.fillStyle='#6d6250';x.font='15px Archivo,sans-serif';
- x.fillText(art.artist+' · '+art.year,18,ly+28);x.fillText(art.style,18,ly+50);}));}
+function labelTexture(art){return new THREE.CanvasTexture(makeCanvas(512,320,(x,w,h)=>{
+ x.fillStyle='#fbf8f1';x.fillRect(0,0,w,h);x.fillStyle='#a4552f';x.fillRect(36,32,68,6);
+ x.fillStyle='#1c1a17';x.font='600 42px Archivo,sans-serif';
+ const words=art.title.split(' ');let line='',ly=104;
+ for(const wd of words){if((line+' '+wd).length>22){x.fillText(line,36,ly);ly+=50;line=wd;}else line=line?line+' '+wd:wd;}
+ x.fillText(line,36,ly);x.fillStyle='#6d6250';x.font='30px Archivo,sans-serif';
+ x.fillText(art.artist+' · '+art.year,36,ly+56);x.fillText(art.style,36,ly+100);}));}
+const weaveTex=new THREE.CanvasTexture(makeCanvas(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);
+ for(let i=0;i<w;i+=2){x.fillStyle=i%4?'#8a8a8a':'#767676';x.fillRect(i,0,1,h);x.fillRect(0,i,w,1);}}));
+weaveTex.wrapS=weaveTex.wrapT=THREE.RepeatWrapping;weaveTex.repeat.set(6,6);
+const texLoader=new THREE.TextureLoader();const artLoadQueue=[];
+function loadArtTexture(art){if(art._texState)return;art._texState='loading';
+ texLoader.load(art.img,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  art._picMat.map=t;art._picMat.color.set(0xffffff);art._picMat.needsUpdate=true;art._texState='done';},
+  undefined,()=>{art._texState='error';});}
 ARTWORKS.forEach((art,i)=>{
- const canvasArt=paintArtwork(art,i);art._img=canvasArt.toDataURL('image/jpeg',.88);
- const tex=new THREE.CanvasTexture(canvasArt);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ art._img=art.img;
  const big=art.side==='end';
- const w=big?2.5:(1.05+((i*37)%50)/100),h=w*(big?.62:.78);
+ let h=big?1.55:(1.05+((i*37)%45)/100),w=h*art.aspect;
+ if(w>(big?2.7:1.85)){w=big?2.7:1.85;h=w/art.aspect;}
  const group=new THREE.Group();
  const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.14,h+.14,.075),frameMats[i%frameMats.length]);
  frame.castShadow=true;group.add(frame);
  const mount=new THREE.Mesh(new THREE.PlaneGeometry(w+.05,h+.05),mountMat);
  mount.position.z=.041;group.add(mount);
- const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-   new THREE.MeshStandardMaterial({map:tex,roughness:.82}));
+ const picMat=new THREE.MeshStandardMaterial({color:0xd8d0bf,roughness:.78,bumpMap:weaveTex,bumpScale:.6,envMapIntensity:.45});
+ art._picMat=picMat;
+ const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),picMat);
  pic.position.z=.052;pic.userData.artIndex=i;group.add(pic);artMeshes.push(pic);
  // wall label
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(.34,.21),
@@ -516,6 +590,12 @@ function animate(){requestAnimationFrame(animate);
    player.bob+=player.vel.length()*dt*3.4;
  } else player.vel.multiplyScalar(.8);
  const u=clampPlayer();
+ // real soft shadows follow visitor (snapped to avoid shimmer)
+ const sx=Math.round(player.pos.x*2)/2,sz=Math.round(player.pos.z*2)/2;
+ sun.position.set(sx+10,16,sz+7);sun.target.position.set(sx,0,sz);
+ if((elapsed*2|0)!==animate._lq){animate._lq=elapsed*2|0;
+   ARTWORKS.filter(a=>!a._texState).sort((a,b)=>a._pos.distanceToSquared(player.pos)-b._pos.distanceToSquared(player.pos))
+    .slice(0,4).forEach(loadArtTexture);}
  const bobY=Math.sin(player.bob)*.018*Math.min(1,player.vel.length()/1.6);
  camera.position.set(player.pos.x,1.65+bobY,player.pos.z);
  camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
