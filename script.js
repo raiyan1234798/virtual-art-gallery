@@ -172,15 +172,21 @@ scene.fog=new THREE.Fog(0xe7dfcf,26,70);
 new RGBELoader().load('assets/env/gallery_1k.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose();});
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,160);
-let qualityMode='Auto',qualityTier=innerWidth<760?1:0; //0 high 1 balanced 2 low
+const COARSE=matchMedia('(pointer:coarse)').matches;
+let qualityMode='Auto',qualityTier=(COARSE||innerWidth<900)?1:0; //0 high 1 balanced 2 low
 function applyQuality(){
-  const pr=[Math.min(devicePixelRatio,1.75),Math.min(devicePixelRatio,1.35),1][qualityTier];
+  const pr=(COARSE?[1.5,1.25,1]:[1.75,1.35,1]).map(v=>Math.min(devicePixelRatio,v))[qualityTier];
   renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);
   renderer.shadowMap.enabled=qualityTier<2;
+  if(typeof sun!=='undefined'){const sz=qualityTier===0?2048:1024;if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
   document.getElementById('qualityBtn').textContent='Quality: '+qualityMode+(qualityMode==='Auto'?' · '+['High','Balanced','Low'][qualityTier]:'');
   scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyQuality();});
+function onResize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?72:62;camera.updateProjectionMatrix();applyQuality();}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(onResize,80);});
+addEventListener('orientationchange',()=>setTimeout(onResize,250));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(onResize,80);});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ============ PROCEDURAL TEXTURES ============ */
 function seeded(seed){let s=seed*9973+12345;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};}
@@ -403,9 +409,9 @@ canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.
 canvas.addEventListener('pointermove',e=>{if(!dragging||mode==='opening')return;
  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;dragDist+=Math.abs(dx)+Math.abs(dy);
  if(tour.active&&!tour.paused)return;
- player.yaw-=dx*.0032;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.0032,-1.15,1.15);});
+ const sens=COARSE?.0044:.0032;player.yaw-=dx*sens;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*sens,-1.15,1.15);});
 canvas.addEventListener('pointerup',e=>{dragging=false;
- if(dragDist<7&&performance.now()-downT<450&&mode!=='opening')pickArtwork(e);});
+ if(dragDist<(COARSE?12:7)&&performance.now()-downT<500&&mode!=='opening')pickArtwork(e);});
 const ray=new THREE.Raycaster();
 function pickArtwork(e){
  const m=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
@@ -425,8 +431,8 @@ const joyEnd=()=>{joyId=null;joy={x:0,y:0};knob.style.transform='translate(-50%,
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
 function joyMove(e){const r=joyEl.getBoundingClientRect();
  let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
- const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}joy={x:dx,y:dy};
- knob.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;}
+ const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}const dz=.12;joy=m<dz?{x:0,y:0}:{x:dx,y:dy};
+ const tr=r.width/2-30;knob.style.transform=`translate(calc(-50% + ${dx*tr}px),calc(-50% + ${dy*tr}px))`;}
 
 /* ============ UI ============ */
 const $=id=>document.getElementById(id);
@@ -438,8 +444,13 @@ function openPanel(i){currentArt=i;const a=ARTWORKS[i];
  $('pDesc').textContent=a.description;$('pInsp').textContent=a.inspiration;
  $('pInterp').textContent=a.interpretation;$('pNote').textContent=a.curator;
  $('pDetails').textContent=a.details;$('artistBox').classList.add('hidden');
- $('panel').classList.remove('hidden');}
-function closePanel(){$('panel').classList.add('hidden');stopAudio();}
+ $('panel').scrollTop=0;$('panel').classList.remove('hidden');document.body.classList.add('panel-open');}
+function closePanel(){$('panel').classList.add('hidden');document.body.classList.remove('panel-open');stopAudio();}
+/* swipe-down to dismiss bottom sheet (mobile) */
+(function(){const p=$('panel');let sy=null;
+ p.addEventListener('pointerdown',e=>{if(innerWidth<=760&&p.scrollTop<=0)sy=e.clientY;});
+ p.addEventListener('pointermove',e=>{if(sy!==null&&e.clientY-sy>90){sy=null;closePanel();}});
+ p.addEventListener('pointerup',()=>sy=null);p.addEventListener('pointercancel',()=>sy=null);})();
 $('panelClose').onclick=closePanel;
 $('artistBtn').onclick=()=>{const a=ARTWORKS[currentArt];
  const artist=ARTISTS.find(x=>x.name===a.artist);const box=$('artistBox');
@@ -513,7 +524,7 @@ $('collClose').onclick=closeCollection;
 function enterGallery(){mode='walk';
  $('opening').classList.add('hidden');$('topbar').classList.remove('hidden');
  $('bottombar').classList.remove('hidden');$('hint').classList.remove('hidden');
- if(matchMedia('(pointer:coarse)').matches)$('joystick').classList.remove('hidden');
+ if(COARSE){$('joystick').classList.remove('hidden');$('hint').textContent='Drag to look · joystick to walk · tap an artwork';}
  setTimeout(()=>$('hint').classList.add('hidden'),6000);}
 $('enterBtn').onclick=enterGallery;
 $('exploreBtn').onclick=()=>$('collection').classList.remove('hidden');
@@ -624,7 +635,7 @@ function animate(){requestAnimationFrame(animate);
 }
 applyQuality();
 let loadP=0;const loadInt=setInterval(()=>{loadP=Math.min(100,loadP+25);
- $('loadBar').style.width=loadP+'%';
+ $('loadBar').style.width=loadP+'%';$('loadTxt').textContent='Preparing the exhibition… '+loadP+'%';
  if(loadP>=100){clearInterval(loadInt);
    setTimeout(()=>$('loader').classList.add('hidden'),250);}},160);
 animate();
